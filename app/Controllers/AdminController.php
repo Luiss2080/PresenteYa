@@ -251,11 +251,14 @@ class AdminController
                 'buscar' => $_GET['buscar'] ?? ''
             ];
 
-            // Base de la consulta
+            // Base de la consulta. asistencias no guarda el UID de la tarjeta,
+            // sólo el usuario: el último uso es su última marcación desde que
+            // se le asignó la tarjeta.
             $sql = "
                 SELECT t.*, 
                        u.nombres, u.apellidos, u.numero_empleado,
-                       (SELECT MAX(fecha_hora) FROM asistencias a WHERE a.tarjeta_uid = t.uid_tarjeta) as ultimo_uso
+                       (SELECT MAX(a.fecha_hora) FROM asistencias a
+                        WHERE a.usuario_id = t.usuario_id AND a.fecha_hora >= t.fecha_asignacion) as ultimo_uso
                 FROM tarjetas_rfid t
                 LEFT JOIN usuarios u ON t.usuario_id = u.id
                 WHERE 1=1
@@ -376,7 +379,17 @@ class AdminController
             $reporte_data = $this->generarDatosReporte($filtros);
             $usuarios = $this->db->fetchAll("SELECT id, nombres, apellidos, numero_empleado FROM usuarios WHERE activo = 1 ORDER BY apellidos, nombres");
 
-            include __DIR__ . '/../Views/admin/reportes.php';
+            // Obtener usuario logueado
+            $usuario = $this->obtenerUsuarioLogueado();
+
+            $this->renderViewWithLayout('admin/reportes', [
+                'usuario' => $usuario,
+                'titulo' => 'Reportes de Asistencia',
+                'seccion' => 'Reportes',
+                'reporte_data' => $reporte_data,
+                'usuarios' => $usuarios,
+                'filtros' => $filtros
+            ]);
         } catch (Exception $e) {
             error_log("Error en reportes admin: " . $e->getMessage());
             $_SESSION['error'] = 'Error al cargar reportes';
