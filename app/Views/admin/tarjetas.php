@@ -34,7 +34,6 @@
                         <option value="">Todos</option>
                         <option value="activa" <?= ($_GET['estado'] ?? '') === 'activa' ? 'selected' : '' ?>>Activa</option>
                         <option value="inactiva" <?= ($_GET['estado'] ?? '') === 'inactiva' ? 'selected' : '' ?>>Inactiva</option>
-                        <option value="bloqueada" <?= ($_GET['estado'] ?? '') === 'bloqueada' ? 'selected' : '' ?>>Bloqueada</option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -101,8 +100,7 @@
                                     <?php
                                     $badgeClass = [
                                         'activa' => 'badge-success',
-                                        'inactiva' => 'badge-secondary',
-                                        'bloqueada' => 'badge-danger'
+                                        'inactiva' => 'badge-danger'
                                     ][$tarjeta['estado']] ?? 'badge-secondary';
                                     ?>
                                     <span class="badge <?= $badgeClass ?>">
@@ -195,11 +193,6 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Descripción</label>
-                        <textarea name="descripcion" class="form-control" rows="2"
-                            placeholder="Descripción opcional de la tarjeta"></textarea>
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>

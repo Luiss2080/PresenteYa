@@ -336,19 +336,25 @@ class AdminController
                     throw new \Exception('UID de tarjeta y usuario son obligatorios');
                 }
 
-                // Verificar que el UID no exista
                 $tarjeta_existente = $this->db->fetch("SELECT id FROM tarjetas_rfid WHERE uid_tarjeta = ?", [$datos['uid_tarjeta']]);
-                if ($tarjeta_existente) {
-                    throw new \Exception('El UID de la tarjeta ya está registrado');
-                }
 
                 // Verificar que el usuario no tenga otra tarjeta activa
-                $tarjeta_usuario = $this->db->fetch("SELECT id FROM tarjetas_rfid WHERE usuario_id = ? AND estado = 'activa'", [$datos['usuario_id']]);
+                $tarjeta_usuario = $this->db->fetch(
+                    "SELECT id FROM tarjetas_rfid WHERE usuario_id = ? AND estado = 'activa' AND uid_tarjeta <> ?",
+                    [$datos['usuario_id'], $datos['uid_tarjeta']]
+                );
                 if ($tarjeta_usuario) {
                     throw new \Exception('El usuario ya tiene una tarjeta activa asignada');
                 }
 
-                $tarjeta_id = $this->db->insert('tarjetas_rfid', $datos);
+                if ($tarjeta_existente) {
+                    // Asignar o reasignar una tarjeta ya registrada
+                    $tarjeta_id = $tarjeta_existente['id'];
+                    $datos['fecha_asignacion'] = date('Y-m-d H:i:s');
+                    $this->db->update('tarjetas_rfid', $datos, ['id' => $tarjeta_id]);
+                } else {
+                    $tarjeta_id = $this->db->insert('tarjetas_rfid', $datos);
+                }
 
                 if ($tarjeta_id) {
                     $_SESSION['mensaje'] = 'Tarjeta RFID asignada exitosamente';
@@ -698,10 +704,10 @@ class AdminController
     public function crearTarjeta()
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verificarCSRF();
             try {
                 $uid = strtoupper(trim($_POST['uid_tarjeta']));
                 $usuario_id = !empty($_POST['usuario_id']) ? (int)$_POST['usuario_id'] : null;
-                $descripcion = trim($_POST['descripcion'] ?? '');
 
                 // Verificar que no existe la tarjeta
                 $existe = $this->db->fetch("SELECT id FROM tarjetas_rfid WHERE uid_tarjeta = ?", [$uid]);
@@ -715,9 +721,7 @@ class AdminController
                 $resultado = $this->db->insert('tarjetas_rfid', [
                     'uid_tarjeta' => $uid,
                     'usuario_id' => $usuario_id,
-                    'estado' => 'activa',
-                    'descripcion' => $descripcion,
-                    'fecha_asignacion' => $usuario_id ? date('Y-m-d H:i:s') : null
+                    'estado' => 'activa'
                 ]);
 
                 if ($resultado) {
@@ -744,7 +748,7 @@ class AdminController
         try {
             $resultado = $this->db->update(
                 'tarjetas_rfid',
-                ['usuario_id' => null, 'fecha_asignacion' => null],
+                ['usuario_id' => null],
                 ['uid_tarjeta' => $uid]
             );
 
@@ -771,7 +775,8 @@ class AdminController
         try {
             $resultado = $this->db->update(
                 'tarjetas_rfid',
-                ['estado' => 'bloqueada'],
+                // La tabla sólo admite 'activa' e 'inactiva'
+                ['estado' => 'inactiva'],
                 ['uid_tarjeta' => $uid]
             );
 
@@ -823,9 +828,12 @@ class AdminController
     {
         $this->verificarCSRF();
         try {
-            // Verificar si la tarjeta tiene registros de asistencia
+            // asistencias no guarda la tarjeta: se cuentan las marcaciones de su
+            // empleado desde que se le asignó
             $tiene_registros = $this->db->fetch(
-                "SELECT COUNT(*) as total FROM asistencias WHERE tarjeta_uid = ?",
+                "SELECT COUNT(*) as total FROM asistencias a
+                 INNER JOIN tarjetas_rfid t ON t.usuario_id = a.usuario_id AND a.fecha_hora >= t.fecha_asignacion
+                 WHERE t.uid_tarjeta = ?",
                 [$uid]
             );
 
