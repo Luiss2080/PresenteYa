@@ -71,20 +71,38 @@ class Database {
         return $this->connection->lastInsertId();
     }
 
+    /**
+     * $where admite una condición con "?" ('id = ?', [$id]) o un arreglo
+     * columna => valor (['id' => $id]).
+     */
     public function update($table, $data, $where, $whereParams = []) {
+        [$where, $whereParams] = $this->condicion($where, $whereParams);
         $set = [];
-        foreach ($data as $key => $value) {
-            $set[] = "{$key} = :{$key}";
+        foreach (array_keys($data) as $key) {
+            $set[] = "{$key} = ?";
         }
         $sql = "UPDATE {$table} SET " . implode(', ', $set) . " WHERE {$where}";
         
-        $params = array_merge($data, $whereParams);
+        // Todos los parámetros van con "?": PDO no permite mezclarlos con ":nombre"
+        $params = array_merge(array_values($data), $whereParams);
         return $this->query($sql, $params);
     }
 
     public function delete($table, $where, $params = []) {
+        [$where, $params] = $this->condicion($where, $params);
         $sql = "DELETE FROM {$table} WHERE {$where}";
         return $this->query($sql, $params);
+    }
+
+    private function condicion($where, $params) {
+        if (is_array($where)) {
+            $params = array_values($where);
+            $where = implode(' AND ', array_map(fn($columna) => "{$columna} = ?", array_keys($where)));
+        }
+        if (trim($where) === '') {
+            throw new \InvalidArgumentException('Falta la condición: afectaría a toda la tabla');
+        }
+        return [$where, array_values($params)];
     }
 
     public function beginTransaction() {
