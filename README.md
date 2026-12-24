@@ -15,9 +15,10 @@
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
-    <a href="#-arquitectura">Arquitectura</a> ·
+    <a href="#️-arquitectura">Arquitectura</a> ·
     <a href="#-pruebas">Pruebas</a> ·
-    <a href="#-lo-que-todavía-no-existe">Limitaciones</a>
+    <a href="#-lo-que-todavía-no-existe">Limitaciones</a> ·
+    <a href="#-contribuir">Contribuir</a>
   </p>
 </div>
 
@@ -39,17 +40,20 @@ Capturas reales con datos de ejemplo del volcado incluido (base temporal, contra
 Más vistas de cada rol:
 
 <table>
- <tr>
-  <td align="center" valign="top"><img src="docs/screenshots/admin-dispositivos.png" width="420" alt="Tabla de lectores RFID con ubicación, estado y última conexión"><br><sub>Administrador: estado de los lectores</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/admin-actividad.png" width="420" alt="Últimas marcaciones registradas por empleado y lector"><br><sub>Administrador: actividad reciente</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/screenshots/admin-herramientas.png" width="420" alt="Herramientas de reportes y mantenimiento"><br><sub>Administrador: herramientas</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/rrhh-reportes.png" width="420" alt="Generador de reportes por rango de fechas"><br><sub>RRHH: generador de reportes</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/screenshots/empleado.png" width="420" alt="Panel del empleado con el estado del día y sus contadores"><br><sub>Panel del empleado</sub></td>
- </tr>
+  <tr>
+    <td align="center" valign="top" width="100%"><a href="docs/screenshots/admin-dispositivos.png"><img src="docs/screenshots/admin-dispositivos.png" width="100%" alt="Tabla de lectores RFID con ubicación, estado y última conexión" /></a><br /><sub>Administrador: estado de los lectores</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%"><a href="docs/screenshots/admin-actividad.png"><img src="docs/screenshots/admin-actividad.png" width="100%" alt="Últimas marcaciones registradas por empleado y lector" /></a><br /><sub>Administrador: actividad reciente</sub></td>
+    <td align="center" valign="top" width="50%"><a href="docs/screenshots/admin-herramientas.png"><img src="docs/screenshots/admin-herramientas.png" width="100%" alt="Herramientas de reportes y mantenimiento" /></a><br /><sub>Administrador: herramientas</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%"><a href="docs/screenshots/rrhh-reportes.png"><img src="docs/screenshots/rrhh-reportes.png" width="100%" alt="Generador de reportes por rango de fechas" /></a><br /><sub>RRHH: generador de reportes</sub></td>
+    <td align="center" valign="top" width="50%"><a href="docs/screenshots/empleado.png"><img src="docs/screenshots/empleado.png" width="100%" alt="Panel del empleado con el estado del día y sus contadores" /></a><br /><sub>Panel del empleado</sub></td>
+  </tr>
 </table>
 
 Flujo principal:
@@ -188,6 +192,10 @@ base real, no forma parte de PHPUnit. La CI ejecuta lint de sintaxis y PHPUnit c
 - **Tarjetas RFID** (`/admin/tarjetas`): la base no guarda qué tarjeta marcó, así que «último uso» es la última marcación del empleado desde que se le asignó la tarjeta.
 - Las tablas de asistencias de los paneles de RRHH y empleado muestran filas sin nombre ni hora con los datos de ejemplo.
 - Algunas pantallas cargan `css/main.css` con ruta relativa, por lo que en URLs anidadas (p. ej. `/admin/tarjetas`) pueden verse sin estilos.
+
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Para errores o ideas, abre un [issue](../../issues/new). Para cambios de código, haz un fork, crea una rama y envía un pull request explicando qué cambia y cómo lo probaste.
 
 ## 📄 Licencia
 
